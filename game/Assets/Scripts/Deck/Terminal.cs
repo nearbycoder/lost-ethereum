@@ -234,17 +234,20 @@ namespace LostEth
             blink += Time.deltaTime;
             var sb = new System.Text.StringBuilder();
             sb.Append("<color=#9fe8b0>STICK READER v2.1</color>\n");
-            for (int i = 0; i < Max; i++)
+            for (int i = 0; i < Slots.Count && i < Max; i++)
             {
-                if (i < Slots.Count)
-                {
-                    var s = Slots[i];
-                    int bars = Mathf.FloorToInt(s.t / s.need * 10);
-                    sb.Append($"[{i + 1}] {(s.crypt ? "crack" : "read ")} {new string('#', bars)}{new string('.', 10 - bars)}\n");
-                }
-                else sb.Append($"[{i + 1}] {(blink % 1 < .5f ? "_" : " ")}\n");
+                var s = Slots[i];
+                int bars = Mathf.FloorToInt(s.t / s.need * 10);
+                sb.Append($"[{i + 1}] {(s.crypt ? "crack" : "read ")} {new string('#', bars)}{new string('.', 10 - bars)}\n");
             }
-            foreach (var l in log.Skip(Mathf.Max(0, log.Count - 4))) sb.Append("<size=80%>").Append(l).Append("</size>\n");
+            if (Slots.Count < Max) // free slots share one line, so the screen keeps room for what the sticks said
+            {
+                sb.Append("<color=#5f9c70>");
+                for (int i = Slots.Count; i < Max; i++) sb.Append($"[{i + 1}] ");
+                sb.Append(blink % 1 < .5f ? "_" : " ").Append("</color>\n");
+            }
+            int keep = Slots.Count >= Max ? 2 : 3; // a full reader needs every slot line
+            foreach (var l in log.Skip(Mathf.Max(0, log.Count - keep))) sb.Append("<size=78%>").Append(l).Append("</size>\n");
             text.text = sb.ToString();
         }
 

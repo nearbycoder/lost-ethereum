@@ -76,23 +76,52 @@ dent(m, (r * .95, -.03, .035), .05, .01)
 dent(m, (-r * .7, -.08, -r * .7), .035, .008)
 weather(m, grime=.3, bleach=.15, dust=.12, rust=.35, rustscale=22, seed=1, rustlow=.6)
 
-# -- soda can: properly crushed concertina-style, coral with a white wave, silver ends and the tab
+# -- soda can: stamped flat across the middle so both rolled ends stay round, the wall folded in a concertina, a red label with
+#    a white wave and a big FIZZ, silver top with the ring-pull bent up over a dark mouth
 m = M('SodaCan')
-r, h = .05, .135
-prof = [(0, -h / 2 + .012), (r * .55, -h / 2 + .008), (r * .78, -h / 2), (r * .92, -h / 2 + .004), (r, -h / 2 + .016)]
-prof += [(r, -h / 2 + .03 + i * .018) for i in range(5)]
-prof += [(r, h / 2 - .028), (r * .9, h / 2 - .012), (r * .82, h / 2 - .002), (r * .8, h / 2), (r * .76, h / 2 - .004), (0, h / 2 - .004)]
-wave = lambda c, f: (col(ALU) if abs(c.y) > h / 2 - .018 else col('f4f1ea') if abs(c.y - .012) < .009 else col('c9473a') if c.y < -.03 else f)
-m.lathe(prof, CORAL, 'Metal', seg=24, exact=True, colorfn=wave)
-m.torus(r * .8, .0035, ALU, 'Metal', pos=(0, h / 2, 0), seg=20, rs=5, exact=True)
-m.prism([(-.012, -.007), (.012, -.007), (.016, .0), (.012, .007), (-.012, .007), (-.016, 0)], .002, ALU, 'Metal', pos=(.008, h / 2 - .002, 0),
-        rot=(90, 0, 0), bevel=.0006)
-m.cyl(.006, .002, DARK, 'Metal', pos=(-.022, h / 2 - .003, 0), seg=10)                # the drinking hole
-deform(m, lambda v: Vector((v.x * (1.18 + .25 * math.cos(v.y * 40)), v.y * .95, v.z * (.76 + .05 * math.sin(v.x * 70)))))
-crumple(m, .004, freq=30, seed=3)
-dent(m, (0, .01, .035), .04, .01)
-deform(m, lambda v: Matrix.Rotation(math.radians(18), 3, 'Z') @ v)
-weather(m, grime=.25, bleach=.2, dust=.15, seed=2)
+r, h = .05, .14
+SODA, SODAD = 'd8443a', '9e2a26'
+y0, y1 = -h / 2, h / 2
+prof = [(0, y0 + .012), (r * .55, y0 + .008), (r * .78, y0), (r * .92, y0 + .004), (r, y0 + .016)]
+prof += [(r, y0 + .024 + i * (h - .05) / 8) for i in range(9)]
+prof += [(r, y1 - .022), (r * .9, y1 - .01), (r * .84, y1 - .002), (r * .8, y1), (r * .76, y1 - .005), (0, y1 - .005)]
+m.lathe(prof, ALU, 'Metal', seg=24, exact=True)
+band(m, r + .0016, y0 + .02, y1 - .024, SODA, seg=24, rows=5, mat='Paint')                            # the printed red wall
+band(m, r + .0028, y0 + .02, y0 + .029, SODAD, seg=24, mat='Paint')                                    # dark foot stripe
+# a white wave sweeping round the can
+WV = []
+for i in range(25):
+    a_ = TAU * i / 24
+    yc = -.006 + .012 * math.sin(a_ * 2 + .6)
+    WV += [((r + .003) * math.cos(a_), yc - .0065, (r + .003) * math.sin(a_)), ((r + .003) * math.cos(a_), yc + .0065, (r + .003) * math.sin(a_))]
+m.poly(WV, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(24)], 'f6f2ea', 'Paint', smooth=True, vary=0)
+# the logo, printed on the front and wrapped onto the curve
+nv = len(m.bm.verts)
+decal(m, 'FIZZ', .03, 'fff6dc', pos=(0, .03, r + .004), rot=(0, 180, 0), lift=0)
+decal(m, 'cola', .014, 'f6f2ea', pos=(0, -.034, r + .004), rot=(0, 180, 0), lift=0)
+m.bm.verts.ensure_lookup_table()
+for v in m.bm.verts[nv:]:
+    a_ = v.co.x / (r + .0042)
+    v.co.x, v.co.z = (r + .0042) * math.sin(a_), (r + .0042) * math.cos(a_)
+# the top: rolled rim, recessed lid, the drinking hole and a ring-pull levered up
+m.torus(r * .8, .0035, ALU, 'Metal', pos=(0, y1, 0), seg=16, rs=4, exact=True)
+m.prism(circle(10, .011, 1.25, .8), .002, '141416', 'Metal', pos=(0, y1 - .004, .018), rot=(90, 0, 0))
+tabM = Matrix.Translation((0, y1 - .002, .002)) @ Matrix.Rotation(math.radians(-35), 4, 'X')
+m.prism([(-.008, -.014), (.008, -.014), (.011, -.004), (.011, .006), (.006, .012), (-.006, .012), (-.011, .006), (-.011, -.004)], .0022, 'd8dce0',
+        'Metal', matrix=tabM @ Matrix.Translation((0, .001, -.013)) @ Matrix.Rotation(math.pi / 2, 4, 'X'), bevel=.0006)
+m.prism(circle(8, .0045, 1.2, 1), .003, '141416', 'Metal', matrix=tabM @ Matrix.Translation((0, .0012, -.017)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+m.cyl(.0035, .003, ALU, 'Metal', pos=(0, y1 - .004, 0), seg=8)                                         # the rivet
+# the stamp: ends squeezed to ovals, the middle flattened hard and folded like a concertina
+def _crush(v):
+    t = 1 - ss(.012, .045, abs(v.y + .012))
+    s_ = .82 - .36 * t
+    fold = 1 - .06 * t * abs(math.sin(v.y * 95))
+    return Vector((v.x * (1 + (1 - s_) * .75) * fold, v.y * (.96 - .05 * t), v.z * s_ * fold))
+deform(m, _crush)
+crumple(m, .0012, freq=40, seed=3)
+dent(m, (.03, -.02, .03), .03, .006)
+deform(m, lambda v: Matrix.Rotation(math.radians(14), 3, 'Z') @ v)
+weather(m, grime=.25, bleach=.15, dust=.12, seed=2)
 
 # -- cardboard box: hollow shipping box, flaps every which way, torn tape, shipping label, a crushed corner
 m = M('CardboardBox', aodist=.6)
@@ -216,9 +245,23 @@ ang = 17                                                                        
 LM = Matrix.Translation((.015, bh / 2, -bw / 2 - .1)) @ Matrix.Rotation(math.radians(4), 4, 'Y') @ Matrix.Rotation(math.radians(-ang), 4, 'X')
 m.box((bw, .006, bw), pc, 'Paper', matrix=LM @ Matrix.Translation((0, .003, bw / 2)), bevel=.002)
 m.box((bw - .01, bh * .8, .005), pc, 'Paper', matrix=LM @ Matrix.Translation((0, -bh * .4, bw - .003)), bevel=.002)
-for (x, z, rr, c) in ((0, .22, .1, BRICK), (0, .22, .084, 'f2e6c8'), (.13, .09, .035, '9a7a4a'), (-.14, .34, .025, 'a88a5a')):
-    m.prism(circle(14, rr), .001, c, 'Paper', matrix=LM @ Matrix.Translation((x, .0065 + (rr < .09) * .0004, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-decal(m, 'PIZZA', .05, BRICK, matrix=LM @ Matrix.Translation((0, .0085, .22)) @ Matrix.Rotation(math.pi, 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'X'), lift=0)
+for (x, z, rr, c) in ((0, .21, .118, BRICK), (0, .21, .1, 'f2e6c8'), (.135, .07, .03, '9a7a4a'), (-.14, .345, .022, 'a88a5a')):
+    m.prism(circle(16, rr), .001, c, 'Paper', matrix=LM @ Matrix.Translation((x, .0065 + (rr < .11) * .0004, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+decal(m, 'PIZZA', .062, BRICK, matrix=LM @ Matrix.Translation((0, .0085, .195)) @ Matrix.Rotation(math.pi, 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'X'), lift=0)
+m.prism([(0, .03), (-.02, -.012), (.02, -.012)], .001, MUSTARD, 'Paper', matrix=LM @ Matrix.Translation((0, .0078, .262)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+for (x, z) in ((-.006, .255), (.007, .262), (0, .245)):
+    m.prism(circle(6, .0045), .001, BRICK, 'Paper', matrix=LM @ Matrix.Translation((x, .0082, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+# the trattoria checker border round the lid
+for k in range(4):
+    a_ = k * math.pi / 2
+    Rk = LM @ Matrix.Translation((0, 0, bw / 2)) @ Matrix.Rotation(a_, 4, 'Y')
+    m.box((bw - .03, .001, .03), 'f2e6c8', 'Paper', matrix=Rk @ Matrix.Translation((0, .0066, bw / 2 - .028)), bevel=0)
+    for i in range(7):
+        m.box((.027, .001, .027), BRICK, 'Paper', matrix=Rk @ Matrix.Translation((-bw / 2 + .042 + i * .056, .0071, bw / 2 - .028)), bevel=0)
+# a red stripe round the box walls
+for s in (-1, 1):
+    m.box((bw - .01, .012, .002), BRICK, 'Paper', pos=(0, .004, s * (bw / 2 + .0008)), bevel=0)
+    m.box((.002, .012, bw - .01), BRICK, 'Paper', pos=(s * (bw / 2 + .0008), .004, 0), bevel=0)
 # the leftover slice: dough wedge, sauce, cheese, crust and pepperoni
 sl = [(0, 0), (.15, -.06), (.15, .06)]
 yb = -bh / 2 + .006
@@ -442,41 +485,69 @@ for s in (-1, 1):
 m.cyl(.018, .006, 'e07a22', 'Rubber', pos=(0, -.105, -.01), seg=12)
 weather(m, grime=.3, bleach=.25, dust=.15, stain=.2, staincol='8a7a4a', seed=15)
 
-# -- trash bag: wrinkled sack, gathered neck tied in bunny ears with a twist tie, torn open with junk poking out
+# -- trash bag: a soft black sack slumped on its bottom, lumpy with whatever is inside, deep folds gathered up into a twisted neck,
+#    knotted, the spare plastic flared out above the knot in floppy ears, a yellow twist tie round the neck
 m = M('TrashBag', aodist=.5)
-m.blend([('ball', (0, -.01, 0), .2, (1.1, .82, 1)), ('ball', (.08, .05, .05), .14), ('ball', (-.08, -.03, -.06), .15),
-         ('limb', [(0, .12, 0), (0, .17, 0), (0, .2, 0)], [.06, .03, .025])], '2e3138', 'Plastic', tris=1900)
-deform(m, lambda v: v + Vector((noise.noise(v * Vector((3, 14, 3))), 0, noise.noise(v * Vector((3, 14, 3)) + Vector((9, 9, 9))))) * .012)
+BAG = '24272d'
+prof = [(0, -.2), (.12, -.2), (.19, -.192), (.222, -.165), (.235, -.12), (.236, -.07), (.228, -.02), (.21, .025), (.18, .065), (.14, .1),
+        (.1, .128), (.066, .15), (.042, .168), (.032, .184), (.03, .2), (0, .2)]
+m.lathe(prof, BAG, 'Plastic', seg=40, exact=True)
+BULGES = [(Vector((.75, -.05, .66)).normalized(), .045, .5), (Vector((-.7, -.2, -.7)).normalized(), .035, .55),
+          (Vector((-.5, .1, .85)).normalized(), .03, .45), (Vector((.9, .05, -.45)).normalized(), .03, .5)]
 
 
-def _pleat(v):
-    # the drawstring gathers the plastic into folds that fan out from the neck and fade down the sides
-    t = ss(-.06, .15, v.y)
-    if t <= 0:
-        return v
+def _fold(v):
+    # the gathered folds: ridges fanning down from the neck, strongest under it, fading out round the belly
+    t = ss(-.1, .12, v.y) * (1 - ss(.17, .2, v.y) * .5)
     a_ = math.atan2(v.z, v.x)
-    k = 1 + .2 * t * (1 - .4 * t) * math.sin(a_ * 8 + v.y * 9)
+    w_ = math.sin(a_ * 10 + v.y * 5 + noise.noise(v * 5) * 1.2)
+    return t, math.copysign(abs(w_) ** .55, w_)
+
+
+def _shape(v):
+    rr_ = math.hypot(v.x, v.z)
+    if rr_ < 1e-6:
+        return v
+    d = v.normalized()
+    k = 1 + .06 * noise.noise(d * 2.3 + Vector((3, 1, 2)))                                     # soft lumps from what is inside
+    for dirn, amp, wid in BULGES:                                                                 # a few hard corners pushing out
+        k += amp / .2 * max(0, 1 - (d - dirn).length / wid) ** 2 * ss(.18, -.05, v.y)
+    t, w_ = _fold(v)
+    k *= 1 + .12 * t * w_
+    k *= 1 + .025 * ss(-.05, -.18, v.y) * math.sin(v.y * 120 + math.atan2(v.z, v.x) * 3)           # sagging wrinkles round the foot
     return Vector((v.x * k, v.y, v.z * k))
 
 
-deform(m, _pleat)
-# a few long stretch creases across the belly, and the sheen of black bin-bag plastic
-crumple(m, .004, freq=5, seed=15)
-tint(m, lambda v, c, mt: c.lerp(Vector(hexc('4a5262')), ss(.05, .19, v.y) * .35 + max(0, noise.noise(v * 9)) * .25) if mt == 'Plastic' else c)
-crumple(m, .005, freq=12, seed=16)
-for s in (-1, 1):
-    m.tube([(0, .2, 0), (s * .04, .23, .01 * -s), (s * .075, .242, -.007 * (s + 1))], [.016, .012, .005], '2e3138', 'Plastic', flat=.45, seg=6,
-           exact=True, curve=2)
-m.tube(helix((0, .193, 0), (0, .21, 0), .021, 2.2, 7), .003, MUSTARD, 'Plastic', seg=3, exact=True)
-# the tear and what spills out of it
-tc_ = Vector((.08, -.01, .165))
-m.torus(.055, .007, '4a4f58', 'Plastic', pos=tuple(tc_), rot=(80, 0, 10), seg=12, rs=4, exact=True)
-orb(m, .05, '1a1b1f', 'Plastic', pos=tuple(tc_ - Vector((0, 0, .008))), rot=(90, 0, 0), scale=(1, .3, 1), seg=10, rings=4)
-m.cyl(.03, .09, CORAL, 'Metal', pos=tuple(tc_ + Vector((-.01, .005, .02))), rot=(65, 0, 25), seg=14,
-      colorfn=lambda c, f: col(ALU) if abs(c.y) > .036 else f)
-m.rock((.05, .045, .05), 'ece6d4', pos=tuple(tc_ + Vector((.03, -.02, .01))), mat='Paper', seed=3, cuts=10, sub=2, bevel=.002)
-crumple(m, .006, freq=60, seed=17, select=lambda v: (v - tc_).length < .06 and v.z > .155)
-weather(m, grime=.25, bleach=.15, dust=.3, seed=16)
+deform(m, _shape)
+
+
+def _sheen(v, c, mt):
+    # black bin-bag plastic: a grey sheen on fold crests and stretched bulges, near black in the creases
+    t, w_ = _fold(v)
+    c = c.lerp(Vector(hexc('606a7a')), max(0, w_) * t * .6 + max(0, noise.noise(v * 6)) * .2 + ss(-.05, .2, v.y) * .08)
+    return c.lerp(Vector(hexc('0d0e11')), max(0, -w_) * t * .55)
+
+
+tint(m, _sheen, mats=('Plastic',))
+# the twisted neck, the yellow tie, the knot and the floppy ears of spare plastic above it
+m.tube(helix((0, .172, 0), (0, .204, 0), .03, 1.75, 6), .008, '30343b', 'Plastic', seg=4, exact=True)
+m.torus(.037, .0065, 'f2c230', 'Plastic', pos=(0, .19, 0), seg=14, rs=4, exact=True)
+m.tube([(.035, .19, .012), (.06, .196, .03), (.072, .182, .05), (.066, .168, .058)], .0045, 'f2c230', 'Plastic', seg=4, exact=True, curve=2)
+orb(m, .042, BAG, 'Plastic', pos=(0, .215, 0), scale=(1.15, .75, 1), seg=10, rings=5)
+for i, (a_, L, up) in enumerate(((.4, .12, .03), (2.3, .1, .05), (3.9, .115, .02))):
+    d_ = Vector((math.cos(a_), 0, math.sin(a_)))
+    pts = [Vector((0, .222, 0)), d_ * L * .4 + Vector((0, .222 + up, 0)), d_ * L * .8 + Vector((0, .215 + up * .9, 0)), d_ * L + Vector((0, .2 + up * .4, 0))]
+    m.tube([tuple(p_) for p_ in pts], [.018, .028, .024, .008], '343943' if i % 2 else '2a2e35', 'Plastic', flat=.22, seg=6, exact=True, curve=2)
+# a split low on one side with a crumpled paper corner poking out of it
+tree = bvh(m)
+loc, nrm = hit(m, (.0, -.1, .0), (-.55, 0, -.83), tree=tree)                                  # cast inwards from the front-right
+q = loc - nrm * .004
+rq = Vector((0, 1, 0)).rotation_difference(nrm).to_matrix().to_4x4()
+m.lathe([(0, -.002), (.03, -.002), (.026, .0), (0, .0)], '060608', 'Plastic', matrix=Matrix.Translation(q + nrm * .002) @ rq @ Matrix.Diagonal((1.3, 1, .7, 1)),
+        seg=10, exact=True)
+m.rock((.05, .04, .045), 'ece6d4', pos=tuple(q + nrm * .012), mat='Paper', seed=3, cuts=10, sub=2, bevel=.002)
+deform(m, lambda v: Vector((v.x, v.y * .89, v.z * .93)))                                 # settled a little lower and rounder
+weather(m, grime=.25, bleach=.1, dust=.28, seed=16)
 
 # -- paint can: lid levered up and askew, ETH-purple drips down the label, wire bail handle
 m = M('PaintCan')
@@ -1362,45 +1433,119 @@ for sx in (-1, 1):
 m.prism([(-.35, .12), (-.3, .175), (-.12, .175), (-.12, .105)], .13, ai, 'Metal', bevel=.01)
 weather(m, grime=.35, bleach=.1, dust=.2, rust=.55, rustscale=9, rustlow=.6, seed=45)
 
-# -- manhole cover: cast lattice of raised studs, a ring band, raised CITY lettering, pick holes, worn bright high points, rust in the hollows
+# -- manhole cover: heavy cast lid sitting in its own frame ring, raised CITY SEWER lettering round a band, a field of diamond studs,
+#    a star medallion, pick holes; high points worn bright, hollows dark and rusty
 m = M('ManholeCover', aodist=.2)
-mh = '4e5156'
-m.lathe([(0, -.034), (.35, -.034), (.36, -.026), (.36, .016), (.35, .022), (.33, .022), (.32, .015), (0, .015)], mh, 'Metal', seg=40, exact=True)
-m.torus(.25, .008, '5c6066', 'Metal', pos=(0, .016, 0), seg=36, rs=4, exact=True)
-for i in range(-6, 7):
-    for j in range(-6, 7):
-        x, z = i * .045 + (j % 2) * .0225, j * .045
+mh, hi_ = '3a3d42', 'b4b9be'
+# the frame ring, a dark gap, then the lid with a raised rim, the lettering band and a sunk field
+m.lathe([(.318, -.034), (.36, -.034), (.36, .004), (.352, .01), (.334, .01), (.328, .002), (.322, -.02)], '4e5258', 'Metal', seg=40, exact=True)
+m.lathe([(0, -.03), (.316, -.03), (.318, .006), (.31, .016), (.298, .016), (.292, .011), (.236, .011), (.23, .016), (.214, .016),
+         (.208, .008), (0, .008)], mh, 'Metal', seg=40, exact=True)
+# the lettering, raised and running round the band with the letter tops facing out
+for word, centre in (('CITY', 90), ('SEWER', 270)):
+    for i, ch in enumerate(word):
+        th = math.radians(centre - (i - (len(word) - 1) / 2) * 14 * (1 if centre == 90 else -1))
+        m.bm.verts.index_update()
+        nv = len(m.bm.verts)
+        m.text(ch, .064, mh, depth=.008)
+        m.bm.verts.ensure_lookup_table()
+        m.bm.verts.index_update()
+        up_out = centre == 90
+        phi = math.pi / 2 - th if up_out else -math.pi / 2 - th
+        Mx = Matrix.Translation((.262 * math.cos(th), .012, .262 * math.sin(th))) @ Matrix.Rotation(phi, 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'X')
+        for v in m.bm.verts[nv:]:
+            v.co = Mx @ v.co
+        m.bm.normal_update()
+        bmesh.ops.delete(m.bm, geom=[f for f in m.bm.faces if f.normal.y < -.9 and f.verts[0].index >= nv], context='FACES_ONLY')   # nobody sees their undersides
+# the field of diamond studs and the medallion
+for i in range(-5, 6):
+    for j in range(-5, 6):
+        x, z = (i + j) * .026, (i - j) * .026
         rr_ = math.hypot(x, z)
-        if rr_ > .3 or (abs(z) < .045 and abs(x) < .13) or abs(rr_ - .25) < .02:
+        if rr_ > .185 or rr_ < .07:
             continue
-        frustum(m, (.026, .01, .026), .55, '62666c', 'Metal', pos=(x, .02, z), rot=(0, 45, 0))
-m.text('CITY', .07, '6a6e74', pos=(0, .019, 0), rot=(90, 0, 0), depth=.008)
-for x in (-.3, .3):
-    m.box((.04, .004, .014), '0e0f12', 'Metal', pos=(x, .016, 0), bevel=0)
-tint(m, lambda v, c, mt: c.lerp(Vector(hexc('a9aeb3')), .45) if v.y > .023 else c)
-weather(m, grime=.25, bleach=.1, dust=.3, rust=.5, rustscale=10, rustlow=.0, seed=46)
+        frustum(m, (.026, .012, .026), .5, mh, 'Metal', pos=(x, .014, z), rot=(0, 45, 0))
+m.cyl(.06, .01, mh, 'Metal', pos=(0, .013, 0), seg=24, bevel=.003)
+m.prism([(math.cos(math.radians(90 + k * 36)) * (.042 if k % 2 == 0 else .018), math.sin(math.radians(90 + k * 36)) * (.042 if k % 2 == 0 else .018))
+         for k in range(10)], .006, mh, 'Metal', pos=(0, .019, 0), rot=(90, 0, 0), bevel=.001)
+# two pick holes in the band, between the words
+for x in (-.262, .262):
+    m.box((.014, .0012, .046), '08090b', 'Metal', pos=(x, .0116, 0), bevel=0)
+# worn bright on every high point, dark and rusty down in the hollows
+tint(m, lambda v, c, mt: c.lerp(Vector(hexc(hi_)), ss(.0125, .018, v.y) * .8 * (1 - ss(.31, .33, math.hypot(v.x, v.z)))).lerp(
+    Vector(hexc('1c1d20')), ss(.011, .006, v.y) * ss(.0, .01, v.y + .004) * .6 * (1 - ss(.315, .32, math.hypot(v.x, v.z)))))
+weather(m, grime=.2, bleach=.05, dust=.25, rust=.5, rustscale=9, rustlow=.0, seed=46)
 
-# -- steel I-beam: web and flanges, a bolted end plate, flame-cut end with heat tint, mill stencil, a stiffener, primer and rust
+# -- steel I-beam: thick flanges on a web with root fillets, red-oxide primer flaking to dark mill scale and rust, a bolted end plate,
+#    a flame-cut far end on the skew with blue heat tint and slag, punched bolt holes, stiffeners, a yellow paint mark and a mill stencil
 m = M('SteelBeam', aodist=.4)
 L = 2.2
-m.box((L, .03, .26), RUST, 'Metal', pos=(0, .17, 0), bevel=.008, sub=3)
-m.box((L, .03, .26), RUST, 'Metal', pos=(0, -.17, 0), bevel=.008, sub=3)
-m.box((L, .32, .028), 'a85a34', 'Metal', bevel=.006, sub=3)
-for s in (-1, 1):
-    m.box((L, .012, .012), 'a85a34', 'Metal', pos=(0, s * .15, .016), bevel=.004)
-    m.box((L, .012, .012), 'a85a34', 'Metal', pos=(0, s * .15, -.016), bevel=.004)
-m.box((.02, .37, .26), '7a4a30', 'Metal', pos=(L / 2 - .01, 0, 0), bevel=.004)
-for y in (-.1, .1):
-    for z in (-.08, .08):
-        bolt(m, (L / 2, y, z), '+x', r=.016, color='6d7278')
-for z in (-1, 1):
-    m.box((.012, .3, .11), '9a5230', 'Metal', pos=(.2, 0, z * .07), bevel=.003)
+OXIDE, OXIDE2, SCALE = 'a8472e', '8e3a27', '3e434c'
+
+
+def xbox(size, color, pos=(0, 0, 0), n=22, ch=.006):
+    """A long chamfered bar along X with stations every L/n, so vertex-colour weathering and the skew cut have vertices to work with."""
+    w, hh, d = size[0] / 2, size[1] / 2, size[2] / 2
+    sec = [(hh, d - ch), (hh - ch, d), (-hh + ch, d), (-hh, d - ch), (-hh, -d + ch), (-hh + ch, -d), (hh - ch, -d), (hh, -d + ch)]
+    xs = [-w + 2 * w * (i / n) ** 1 for i in range(n + 1)]
+    xs = sorted(set(xs + [-w + .03, -w + .08, w - .03]))
+    vs, fs = [], []
+    for x in xs:
+        vs += [(x, y, z) for y, z in sec]
+    k = len(sec)
+    for i in range(len(xs) - 1):
+        for j in range(k):
+            fs.append((i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j))
+    fs += [tuple(range(k)), tuple((len(xs) - 1) * k + j for j in range(k))]
+    m.poly(vs, fs, color, 'Metal', pos=pos, smooth=False)
+
+
+for s_ in (-1, 1):
+    xbox((L, .036, .26), OXIDE, pos=(0, s_ * .167, 0))                                                         # flanges
+    for z in (-1, 1):
+        m.box((L, .014, .014), OXIDE2, 'Metal', pos=(0, s_ * .143, z * .019), rot=(45, 0, 0), bevel=0)        # root fillets
+xbox((L, .3, .026), OXIDE2, ch=.003)                                                                           # web
+# stiffeners either side of the web
+for x in (.25, -.45):
+    for z in (-1, 1):
+        m.box((.016, .298, .11), OXIDE, 'Metal', pos=(x, 0, z * .069), bevel=.003)
+# the end plate, bolted, in grey primer
+m.box((.026, .37, .27), '6f747a', 'Metal', pos=(L / 2 + .006, 0, 0), bevel=.005)
+for y in (-.12, 0, .12):
+    for z in (-.085, .085):
+        bolt(m, (L / 2 + .019, y, z), '+x', r=.017, color='5a5f66')
+# punched bolt holes through the web and the top flange
+for i in range(4):
+    m.cyl(.017, .03, '15110d', 'Metal', pos=(-.82 + (i % 2) * .1, .06 - (i // 2) * .12, 0), rot=(90, 0, 0), seg=10)
 for i in range(3):
-    m.cyl(.018, .03, '1a1510', 'Metal', pos=(-.75 + i * .12, .05, 0), rot=(90, 0, 0), seg=10)
-decal(m, 'S275  IPE300  #4471', .05, 'e8e2d0', pos=(-.2, .02, .0155), rot=(0, 180, 0))
-decal(m, 'S275  IPE300  #4471', .05, 'e8e2d0', pos=(.2, .02, -.0155), rot=(0, 0, 0))
-tint(m, lambda v, c, mt: c.lerp(Vector(hexc('5a5a7a')), ss(-L / 2 + .2, -L / 2, v.x) * .55).lerp(Vector(hexc('2a2420')), ss(-L / 2 + .05, -L / 2, v.x) * .6))
-weather(m, grime=.35, bleach=.15, dust=.3, rust=.6, rustscale=5, rustlow=.2, seed=47)
+    m.cyl(.016, .04, '15110d', 'Metal', pos=(-.25 + i * .14, .167, .085 * (1 if i % 2 else -1)), seg=10)
+m.cyl(.016, .04, '15110d', 'Metal', pos=(.62, .167, .085), seg=10)
+m.cyl(.016, .04, '15110d', 'Metal', pos=(.62, -.167, -.085), seg=10)
+# a yellow spray-paint stripe and number, and the mill stencil on the web
+m.box((.06, .002, .262), 'f0c22e', 'Paint', pos=(.78, .1855, 0), bevel=0)
+decal(m, 'B-14', .08, 'f0c22e', pos=(-.3, .1855, -.02), rot=(90, 0, 0))
+decal(m, 'S275  IPE360  #4471', .05, 'e8e2d0', pos=(-.1, .02, .0145), rot=(0, 180, 0))
+decal(m, 'S275  IPE360  #4471', .05, 'e8e2d0', pos=(.1, .02, -.0145), rot=(0, 0, 0))
+# the far end was flame-cut on the skew: torch tint creeping back and a bead of slag along the bottom of the cut
+deform(m, lambda v: v + Vector((v.y * .14 + v.z * .05, 0, 0)) * ss(-L / 2 + .12, -L / 2, v.x))
+rs_ = random.Random(47)
+for i in range(7):
+    y_ = -.19 + rs_.uniform(0, .01)
+    z_ = rs_.uniform(-.12, .12)
+    orb(m, .009, '2a2420', 'Metal', pos=(-L / 2 - .028 + z_ * .05 + .002, y_, z_), scale=(1, .6, 1.4), seg=6, rings=3)
+
+
+def _beam_col(v, c, mt):
+    if mt != 'Metal':
+        return c
+    n = noise.noise(v * Vector((3.5, 7, 7)) + Vector((3, 1, 7))) * .7 + noise.noise(v * 14) * .3
+    c = c.lerp(Vector(hexc(SCALE)), ss(.0, .16, n) * .95)                                     # primer flaked off to mill scale
+    t = ss(-L / 2 + .25, -L / 2, v.x)
+    return c.lerp(Vector(hexc('4c4a78')), t * .5).lerp(Vector(hexc('2a2420')), ss(-L / 2 + .06, -L / 2 - .02, v.x) * .7)
+
+
+tint(m, _beam_col)
+weather(m, grime=.3, bleach=.15, dust=.3, rust=.7, rustscale=4, rustlow=.15, seed=47)
 
 # ---------------------------------------------------------------- layer 4: the old harbour
 def barnacles(m, pts, seed=0, r=.012):
@@ -1533,25 +1678,71 @@ barnacles(m, [((.05, -.12, .3), (.3, -1, 0)), ((-.04, -.13, .1), (-.2, -1, 0)), 
               ((.0, -.15, -.3), (0, -1, 0)), ((.12, -.05, -.4), (1, -.3, 0))], seed=3, r=.014)
 weather(m, grime=.35, bleach=.15, dust=.25, rust=.6, rustscale=7, rustlow=.5, seed=52)
 
-# -- treasure: a slumped pile of struck coins (gold, a few silver and copper), a ruby, a pearl and a ring
+# -- treasure: a burst leather purse tipped over, spilling struck coins: three neat stacks, a scatter of loose ones (a few
+#    silver and copper among the gold, some stamped with a Xi), one rolling on its edge, a ruby, a pearl and a ring
 m = M('TreasureCoins', aodist=.3)
-coin = [(0, .0055), (.028, .0055), (.033, .0045), (.04, .006), (.045, .005), (.045, -.006), (0, -.006)]
+CR = .032
+COIN_TOP = [(0, .0032), (.022, .0032), (.025, .0043), (.0295, .0043), (CR, .0028), (CR, -.0028), (.0295, -.0043), (0, -.0043)]
+COIN_STACK = [(0, .0043), (.0295, .0043), (CR, .0028), (CR, -.0028), (.0295, -.0043), (0, -.0043)]
 rng = random.Random(11)
-for i in range(18):
-    a = rng.uniform(0, TAU)
-    rr = math.sqrt(rng.random()) * .12
-    y = -.02 + .036 * (1 - rr / .12) ** 1.5 + rng.uniform(-.003, .003)
-    c = GOLD if i % 7 else (ALU if i % 2 else COPPER)
-    c = lerpc(c, 'fff0b0', rng.uniform(0, .25)) if c == GOLD else c
-    m.lathe(coin, c, 'Metal', pos=(rr * math.cos(a) * 1.15, y, rr * math.sin(a) * .8), rot=(rng.uniform(-22, 22), rng.uniform(0, 360), rng.uniform(-22, 22)),
-            seg=14, exact=True)
-    if i % 3 == 0:
-        m.box((.012, .002, .012), lerpc(c, '000000', .25), 'Metal', pos=(rr * math.cos(a) * 1.15, y + .0062, rr * math.sin(a) * .8), rot=(0, 45, 0), bevel=0)
-m.lathe([(0, -.012), (.018, .0), (.014, .008), (0, .009)], 'c4243a', 'Glass', pos=(.09, .0, .05), rot=(-15, 20, 10), seg=6, exact=True, smooth=False)
-orb(m, .013, 'f2ece0', 'Glass', pos=(-.08, -.005, -.04), seg=10, rings=5)
-m.torus(.018, .0045, GOLD, 'Metal', pos=(-.03, .004, .07), rot=(70, 0, 15), seg=14, rs=5, exact=True)
-orb(m, .006, '3a8ad0', 'Glass', pos=(-.03, .022, .07), seg=6, rings=3)
-weather(m, grime=.25, bleach=.05, dust=.15, seed=53)
+
+
+def coin(pos, rot=(0, 0, 0), c=GOLD, stacked=False, xi=False):
+    base = col(c)
+    lo, hi = mixc(base, (.35, .22, .05), .35), mixc(base, (1, .97, .8), .4)
+    def cf(q, f):
+        rq = math.hypot(q.x, q.z)
+        if rq > CR - .0015 and abs(q.y) < .0036:
+            return lo                                                                              # the reeded edge, in shadow
+        if rq > .0235:
+            return hi                                                                              # the bright raised rim
+        return base
+    m.lathe(COIN_STACK if stacked else COIN_TOP, c, 'Metal', pos=pos, rot=rot, seg=12, exact=True, colorfn=cf)
+    if xi:                                                                                         # the Xi stamped in the field
+        M_ = Matrix.Translation(pos) @ Euler([math.radians(x) for x in rot], 'YXZ').to_matrix().to_4x4()
+        for k, w_ in ((-1, .016), (0, .011), (1, .016)):
+            m.box((w_, .0012, .0028), lerpc(c, 'fff2b0', .45), 'Metal', matrix=M_ @ Matrix.Translation((0, .0036, k * .0055)), bevel=0)
+
+
+def gold():
+    return lerpc(GOLD, 'fff0b0' if rng.random() < .5 else 'c9942a', rng.uniform(0, .3))
+
+
+# the purse: soft leather slumped on its side, wrinkled, the ruffled mouth gaping towards the spill, its drawstring undone
+PM = Matrix.Translation((-.105, .027, -.052)) @ Matrix.Rotation(math.radians(35), 4, 'Y') @ Matrix.Rotation(math.radians(-86), 4, 'Z')
+nv = len(m.bm.verts)
+m.lathe([(0, -.062), (.03, -.06), (.05, -.042), (.058, -.012), (.054, .018), (.042, .036), (.033, .046), (.038, .056), (.05, .068), (.046, .07),
+         (.03, .058), (0, .05)], '7a4a2a', 'Cloth', seg=16, exact=True,
+        colorfn=lambda q, f: col('24160e') if q.y > .054 and math.hypot(q.x, q.z) < .035 else lerpc(f, '5a321c', ss(-.3, .6, noise.noise(q * 40))))
+m.bm.verts.ensure_lookup_table()
+for v in m.bm.verts[nv:]:
+    q = v.co.copy()
+    a_ = math.atan2(q.z, q.x)
+    k = 1 + .14 * ss(.05, .066, q.y) * math.sin(a_ * 7) + .05 * noise.noise(q * 30) * (1 - ss(.03, .05, q.y))   # ruffles and wrinkles
+    q = Vector((q.x * k * .66, q.y, q.z * k))                                                          # slumped flat under its own weight
+    v.co = PM @ q
+m.torus(.034, .004, 'c9a24a', 'Cloth', matrix=PM @ Matrix.Diagonal((.66, 1, 1, 1)) @ Matrix.Translation((0, .046, 0)), seg=12, rs=4, exact=True)
+m.tube([(-.068, .006, -.03), (-.045, .004, -.005), (-.03, .003, .03), (-.045, .003, .06)], .004, 'c9a24a', 'Cloth', seg=4, exact=True, curve=2)
+# three stacks: neat at the bottom, slipping at the top
+for (sx, sz, n, lean) in ((.02, -.065, 6, 0), (.085, -.015, 4, 3), (-.04, .05, 3, 0)):
+    for k in range(n):
+        top = k == n - 1
+        coin((sx + rng.uniform(-.002, .002) + k * lean * .0012, .0043 + k * .0086, sz + rng.uniform(-.002, .002)),
+             (rng.uniform(-2, 2), rng.uniform(0, 360), rng.uniform(-2, 2) + lean), gold(), stacked=not top, xi=top)
+# the spill: loose coins fanned out from the purse mouth, some lying on others
+LOOSE = [(-.055, -.02, 0), (-.015, -.025, 0), (.035, .03, 0), (.075, .065, 0), (-.08, .025, 0), (.12, -.06, 0), (.13, .03, 0),
+         (.03, .09, 0), (-.005, .03, 1), (.045, -.03, 1), (-.1, .07, 0), (.095, .1, 0)]
+for i, (x, z, lay) in enumerate(LOOSE):
+    z *= .85
+    c = (ALU if i == 4 else COPPER) if i in (4, 9) else gold()
+    coin((x, .0043 + lay * .006, z), (rng.uniform(-6, 6) + lay * 7, rng.uniform(0, 360), rng.uniform(-6, 6)), c, xi=i % 3 == 0)
+coin((.06, CR + .001, .05), (0, 30, 90), gold())                                                  # one rolling away on its edge
+# the jewels: a cut ruby, a pearl, a ring with a sapphire
+m.lathe([(0, -.012), (.018, .0), (.014, .008), (0, .009)], 'c4243a', 'Glass', pos=(.11, .014, -.08), rot=(-15, 20, 10), seg=6, exact=True, smooth=False)
+orb(m, .013, 'f2ece0', 'Glass', pos=(-.03, .012, -.005), seg=10, rings=5)
+m.torus(.018, .0045, GOLD, 'Metal', pos=(.0, .012, .085), rot=(70, 0, 15), seg=14, rs=5, exact=True)
+orb(m, .006, '3a8ad0', 'Glass', pos=(.0, .03, .085), seg=6, rings=3)
+weather(m, grime=.2, bleach=.05, dust=.12, seed=53)
 
 # ---------------------------------------------------------------- specials
 # three USB sticks that must read apart at a glance: black ribbed with a purple cap + lanyard, cream swivel with a steel cover, red rugged one on a keyring
@@ -1594,26 +1785,53 @@ for i in range(3):
         m.box((.004, .002, .004), '9be27a', 'Emit', pos=(.025, .0185, .02), bevel=0)
     weather(m, grime=.2, bleach=.1, dust=.15, seed=60 + i)
 
-# -- hardware wallet (the one you are looking for): brushed steel swivel cover, glowing screen showing the ETH diamond, two buttons, USB-C
+# -- hardware wallet (the one you are looking for): graphite body with an ETH-purple waist band, a glowing screen showing the
+#    ETH diamond and the balance, two big side buttons, a brushed-steel swivel cover with an inlaid diamond, USB-C, a purple lanyard
 m = M('HardWallet', aodist=.1)
-m.box((.2, .022, .05), '1b1c22', 'Plastic', pos=(.01, 0, 0), bevel=.008, seg=2)
-m.box((.09, .002, .03), '0b0c10', 'Screen', pos=(.02, .0125, 0), bevel=.001)
-m.prism([(0, .012), (.008, 0), (0, -.012), (-.008, 0)], .002, 'c2b8ff', 'Emit', pos=(-.008, .0135, 0), rot=(90, 90, 0))
-for k in range(3):
-    m.box((.03 - k * .008, .0015, .002), 'a89bff', 'Emit', pos=(.035, .0135, .008 - k * .007), bevel=0)
-for x in (-.06, -.04):
-    m.cyl(.0055, .004, ALU, 'Metal', pos=(x, .0, .027), rot=(90, 0, 0), seg=8)
-m.box((.004, .006, .016), '0b0c10', 'Metal', pos=(.1115, 0, 0), bevel=0)
-cv = Matrix.Translation((-.075, 0, 0)) @ Matrix.Rotation(math.radians(2), 4, 'Y')
+HW_BODY, HW_STEEL = '25262e', 'c3c8ce'
+brushed = lambda c, f: lerpc(f, 'e6e9ec', .5 + .5 * math.sin(c.x * 900))
+m.box((.186, .022, .05), HW_BODY, 'Plastic', pos=(.016, 0, 0), bevel=.008, seg=2)
+m.box((.188, .005, .0515), ETH, 'Plastic', pos=(.016, -.0015, 0), bevel=.002)                  # the purple waist band all round
+m.box((.006, .0225, .0505), '3a3b45', 'Plastic', pos=(-.066, 0, 0), bevel=.002)              # shoulder where the cover pivots
+# the screen: a black glass bezel round a lit panel, the ETH diamond on the left, the balance on the right
+m.box((.1, .002, .038), '0a0a0e', 'Glass', pos=(.024, .0115, 0), bevel=.001)
+m.box((.088, .0015, .029), '241f5c', 'Emit', pos=(.024, .0122, 0), bevel=0)
+gx, gy = -.006, .0131
+facet = lambda pts, c: m.prism(pts, .0008, c, 'Emit', pos=(gx, gy, 0), rot=(90, 0, 0))
+facet([(0, .0125), (-.0075, -.0005), (0, -.0045)], 'f0edff')                                 # upper diamond, lit side
+facet([(0, .0125), (0, -.0045), (.0075, -.0005)], 'a99eff')                                  # upper diamond, shaded side
+facet([(-.0075, -.0025), (0, -.0065), (0, -.0125)], 'd6d0ff')                                # lower chevron
+facet([(0, -.0065), (.0075, -.0025), (0, -.0125)], '8f82ff')
+decal(m, 'ETH', .011, 'ffffff', pos=(.04, .0131, .006), rot=(90, 0, 0), mat='Emit', lift=0)
+for k, (w_, c_) in enumerate(((.034, 'c8c0ff'), (.022, '8f84ff'))):
+    m.box((w_, .0006, .0028), c_, 'Emit', pos=(.028 + w_ / 2, .0131, -.0035 - k * .0055), bevel=0)
+m.box((.004, .0008, .004), '7dffb0', 'Emit', pos=(.094, .0115, .018), bevel=0)               # status LED
+# two chunky side buttons with purple caps in steel collars
+for x in (-.046, -.028):
+    m.cyl(.0068, .003, HW_STEEL, 'Metal', pos=(x, .002, .0255), rot=(90, 0, 0), seg=10)
+    m.cyl(.0052, .004, ETH, 'Plastic', pos=(x, .002, .0275), rot=(90, 0, 0), seg=10)
+# USB-C port in a steel collar
+m.box((.004, .011, .022), HW_STEEL, 'Metal', pos=(.108, 0, 0), bevel=.0015)
+m.box((.0015, .005, .016), '07070a', 'Metal', pos=(.1105, 0, 0), bevel=0)
+# the swivel cover: brushed steel top and bottom plates joined by an end bridge, round the pivot pin
+cv = Matrix.Translation((-.064, 0, 0)) @ Matrix.Rotation(math.radians(2), 4, 'Y')
 for y in (-.0135, .0135):
-    m.prism([(-.012, -.027), (.15, -.027), (.15, -.019), (.035, -.019), (.035, .019), (.15, .019), (.15, .027), (-.012, .027)],
-            .003, 'b9bec4', 'Metal', matrix=cv @ Matrix.Translation((0, y, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X'), bevel=.0008,
-            colorfn=lambda c, f: lerpc(f, 'dfe3e6', .5 + .5 * math.sin(c.x * 900)))
-m.box((.006, .03, .056), 'b9bec4', 'Metal', matrix=cv @ Matrix.Translation((.153, 0, 0)), bevel=.002)
-m.cyl(.011, .03, 'b9bec4', 'Metal', matrix=cv, seg=12)
-m.torus(.005, .0018, 'b9bec4', 'Metal', pos=(-.094, 0, 0), rot=(90, 0, 0), seg=8, rs=3, exact=True)
-m.prism([(0, .009), (.006, 0), (0, -.009), (-.006, 0)], .001, ETH, 'Emit', pos=(-.075, .0158, 0), rot=(90, 90, 0))
-weather(m, grime=.15, bleach=.05, dust=.12, seed=63)
+    m.prism([(-.012, -.027), (.138, -.027), (.138, -.019), (.035, -.019), (.035, .019), (.138, .019), (.138, .027), (-.012, .027)],
+            .003, HW_STEEL, 'Metal', matrix=cv @ Matrix.Translation((0, y, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X'), bevel=.0008,
+            colorfn=brushed)
+m.box((.006, .03, .056), HW_STEEL, 'Metal', matrix=cv @ Matrix.Translation((.141, 0, 0)), bevel=.002, colorfn=brushed)
+m.cyl(.011, .03, HW_STEEL, 'Metal', matrix=cv, seg=14)
+m.cyl(.0045, .0315, '8a9098', 'Metal', matrix=cv, seg=6)                                        # the pivot pin
+# the inlaid ETH diamond on the cover's solid end
+for pts, c_ in (([(0, .011), (-.0065, 0), (0, -.0035)], 'b4a9ff'), ([(0, .011), (0, -.0035), (.0065, 0)], ETH),
+                ([(-.0065, -.002), (0, -.0055), (0, -.011)], '9a8fff'), ([(0, -.0055), (.0065, -.002), (0, -.011)], '5a4fc0')):
+    m.prism(pts, .0008, c_, 'Emit', pos=(-.048, .0154, 0), rot=(90, 0, 0))
+# a lanyard ring through the pivot end and a short woven purple strap
+m.torus(.0055, .0016, HW_STEEL, 'Metal', pos=(-.083, 0, 0), rot=(90, 0, 0), seg=8, rs=4, exact=True)
+m.tube([(-.087, .0, -.002), (-.094, .0, -.009), (-.104, 0, -.006), (-.106, 0, .001), (-.1, 0, .008), (-.091, 0, .006)], .0034, ETH, 'Cloth',
+       seg=4, exact=True, flat=.35, closed=True, curve=2)
+m.box((.006, .0045, .007), HW_STEEL, 'Metal', pos=(-.09, 0, .0035), rot=(0, 30, 0), bevel=.001)    # crimp where the strap meets
+weather(m, grime=.15, bleach=.05, dust=.1, seed=63)
 
 # -- cat food tin: ring-pull lid peeled back and curling, a lump of food, a label with a cat on it
 m = M('CatFood', aodist=.1)

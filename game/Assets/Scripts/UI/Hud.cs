@@ -145,7 +145,11 @@ namespace LostEth
         {
             if (Root == null) return;
             var g = Game.I;
-            packT.text = g.Has("backpack") ? $"{g.Pack.Count}/{g.PackSize}" : "—";
+            bool pack = g.Has("backpack");
+            packT.text = pack ? $"{g.Pack.Count}/{g.PackSize}" : "";
+            packT.Show(pack);
+            packT.parent.Q(className: "icon")?.Show(pack);
+            packT.parent.Show(pack || g.Keys > 0); // nothing to count yet: no empty box
             keysT.text = g.Keys.ToString();
             keysT.parent.Q(className: "k")?.Show(g.Keys > 0);
             keysT.Show(g.Keys > 0);
@@ -296,6 +300,7 @@ namespace LostEth
                 streakFill.style.width = Length.Percent(Mathf.Clamp01(1 - (Time.time - b.StreakT) / 2.2f) * 100);
             }
             gas.EnableInClassList("on", g.GasLeft > 0);
+            gas.EnableInClassList("low", ach != null && ach.ClassListContains("on")); // step under an achievement card
             if (g.GasLeft > 0) gasT.text = $"GAS SPIKE ×2   {g.GasLeft:0}s";
 
             savedT.style.opacity = Mathf.Clamp01(2 - (Time.unscaledTime - savedT0));

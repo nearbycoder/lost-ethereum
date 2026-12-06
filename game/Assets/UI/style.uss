@@ -61,8 +61,9 @@ Label, .unity-label, .unity-text-element { white-space: normal; }
 #streak.on { opacity: 1; translate: 0 0; }
 #streak .st { font-size: 22px; color: rgb(255, 150, 70); }
 #streak .fill { background-color: rgb(255, 120, 40); }
-#gas { position: absolute; top: 150px; left: 50%; width: 420px; margin-left: -210px; align-items: center; padding: 8px; background-color: rgba(255, 110, 30, 0.92); border-radius: 6px; opacity: 0; scale: 0.8 0.8; transition: opacity 0.2s, scale 0.25s ease-out-back; }
+#gas { position: absolute; top: 150px; left: 50%; width: 420px; margin-left: -210px; align-items: center; padding: 8px; background-color: rgba(255, 110, 30, 0.92); border-radius: 6px; opacity: 0; scale: 0.8 0.8; transition: opacity 0.2s, scale 0.25s ease-out-back, translate 0.3s ease-out; }
 #gas.on { opacity: 1; scale: 1 1; }
+#gas.low { translate: 0 54px; }
 #gas Label { font-size: 26px; color: white; -unity-font-definition: url("../Fonts/Bungee-Regular.ttf"); }
 
 #bottom { position: absolute; left: 0; right: 0; bottom: 24px; align-items: center; }

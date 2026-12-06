@@ -470,7 +470,21 @@ namespace LostEth
                             float k = Mathf.SmoothStep(0, 1, i / (float)(n - 1));
                             var p0 = new Vector3(F(3), F(4), F(5));
                             var p1 = new Vector3(F(8), F(9), F(10));
-                            Fly(Vector3.Lerp(p0, p1, k), Mathf.LerpAngle(F(6), F(11), k), Mathf.Lerp(F(7), F(12), k));
+                            var at = Vector3.Lerp(p0, p1, k);
+                            if (a.Length > 13 && a[13] == "cat")
+                            {
+                                // keep Nonce framed: aim at her instead of the given angles, and pet her now and then
+                                var d = Cat.I.transform.position + Vector3.up * .22f - at;
+                                Fly(at, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg);
+                                if (i % 50 == 0) Cat.I.Use();
+                            }
+                            else Fly(at, Mathf.LerpAngle(F(6), F(11), k), Mathf.Lerp(F(7), F(12), k));
+                        }
+                        if (a[0] == "rec" && a.Length > 5 && a[3] == "sweep")
+                        {
+                            // rec NAME SECS sweep dyaw dpitch: pan the player's view across the pile as it records
+                            P.Yaw += F(4) / n;
+                            P.Pitch += F(5) / n;
                         }
                         if (a[0] == "rec" && a.Length > 3 && a[3] == "cat")
                         {

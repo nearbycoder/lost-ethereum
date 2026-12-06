@@ -110,9 +110,17 @@ namespace LostEth
         }
         public static void Suck(Vector3 nozzle, Vector3 fwd)
         {
-            if (!I || Random.value > .5f) return;
-            var from = nozzle + fwd * Random.Range(2.5f, 4.5f) + Random.insideUnitSphere * 1.2f;
-            E(I.dust, from, 1, 0, 0, new Color(.8f, .78f, .74f, .25f), new Color(.9f, .9f, .9f, .15f), .12f, .3f, 0, .3f, (nozzle - from) * 3);
+            if (!I) return;
+            // streaks of air rushing into the nozzle (lifted a little against the spark system's gravity)
+            for (int i = 0; i < 2; i++)
+            {
+                var from = nozzle + fwd * Random.Range(1.4f, 3.8f) + Random.insideUnitSphere * 1.1f;
+                E(I.spark, from, 1, 0, 0, new Color(.85f, .9f, 1f, .5f), new Color(1, 1, 1, .3f), .02f, .045f, 0, .28f,
+                  (nozzle - from) * 3.5f + Vector3.up * 1.6f);
+            }
+            if (Random.value > .6f) return;
+            var d = nozzle + fwd * Random.Range(2f, 4.5f) + Random.insideUnitSphere * 1.2f;
+            E(I.dust, d, 1, 0, 0, new Color(.8f, .76f, .7f, .4f), new Color(.9f, .88f, .84f, .25f), .15f, .38f, 0, .3f, (nozzle - d) * 3);
         }
         public static void Field(Vector3 p)
         {

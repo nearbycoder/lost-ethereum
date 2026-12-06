@@ -210,10 +210,13 @@ def burner():
                     m.box((.02, .305, .185), c, 'Emit', pos=(x, 2.05 + u, z), bevel=0, vary=0)
                 elif wall == 'T':
                     m.box((.305, .02, .185), c, 'Emit', pos=(u, 2.695, z), bevel=0, vary=0)
-    m.box((1.26, 1.26, .04), 'ff7a24', 'Emit', pos=(0, 2.05, F - 1.6), bevel=0, vary=0)
+    m.box((1.26, 1.26, .04), '3a0c04', 'Emit', pos=(0, 2.05, F - 1.6), bevel=0, vary=0)  # dark mortar between the back bricks
     for i in range(4):
         for j in range(5):
-            c = mixc(hexc('ff9a3a'), hexc('ffc070'), R.random())
+            # the back wall burns hottest by the coals and darkens to deep red above, so the flames read against it
+            h = 1 - j / 4
+            c = mixc(mixc(hexc('5a1206'), hexc('c8400e'), min(1, h * 1.5)), hexc('ff9a3a'), max(0, h - .6) * 2.2)
+            c = tuple(v * R.uniform(.85, 1.08) for v in c)
             m.box((.29, .23, .02), c, 'Emit', pos=(-.47 + i * .31 + (j % 2) * .08 - .04, 1.54 + j * .25, F - 1.57), bevel=0, vary=0)
     # grate bars on the floor, coals between and on top
     for i in range(7):

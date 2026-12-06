@@ -135,7 +135,7 @@ namespace LostEth
         /// <summary>Lazy flames licking around inside the Burner's mouth.</summary>
         public static void Lick(Vector3 p, float heat)
         {
-            if (I) E(I.flame, p, 1, .25f, .9f + heat, Fire0, Fire1, .25f + heat * .2f, .5f + heat * .3f, .35f, .45f);
+            if (I) E(I.flame, p, 2, .3f, 1f + heat, Fire0, Fire1, .32f + heat * .2f, .62f + heat * .3f, .45f, .5f); // a full bed of flame even when idle
         }
         public static void Fireball(Vector3 p)
         {

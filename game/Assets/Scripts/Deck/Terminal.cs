@@ -228,10 +228,20 @@ namespace LostEth
             if (log.Count > 7) log.RemoveAt(0);
         }
 
+        /// <summary>The wallet opened: the screen stops being a reader and shows the balance.</summary>
+        public bool Jackpot;
+
         void Draw()
         {
             if (text == null) return;
             blink += Time.deltaTime;
+            if (Jackpot)
+            {
+                bool on = blink % .8f < .55f;
+                text.text = "<color=#9fe8b0>WALLET v1.0.3</color>\n<size=70%>> seed phrase: 12/12 OK\n> decrypting... done</size>\n" +
+                            $"<size=210%><b>{(on ? "7,500" : " ")}</b></size>\n<size=120%><b>ETH</b></size>  <size=70%>balance restored_</size>";
+                return;
+            }
             var sb = new System.Text.StringBuilder();
             sb.Append("<color=#9fe8b0>STICK READER v2.1</color>\n");
             for (int i = 0; i < Slots.Count && i < Max; i++)

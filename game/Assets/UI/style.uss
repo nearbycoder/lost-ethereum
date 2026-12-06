@@ -378,6 +378,8 @@ Label, .unity-label, .unity-text-element { white-space: normal; }
 .endbox .big { font-size: 84px; color: var(--eth); -unity-font-definition: url("../Fonts/Bungee-Regular.ttf"); }
 .endbox .s { font-size: 19px; color: var(--dim); margin-bottom: 16px; -unity-text-align: middle-center; }
 .endgrid { width: 100%; flex-direction: row; flex-wrap: wrap; }
+.endtags { width: 100%; margin: 0 0 14px 0; }
+.endtags .ptag { width: 23.4%; margin: 4px 0.8%; }
 
 /* ---------------------------------------------------------------- the reader's CRT */
 .crt { padding: 18px 22px; background-color: rgb(4, 12, 8); overflow: hidden; }

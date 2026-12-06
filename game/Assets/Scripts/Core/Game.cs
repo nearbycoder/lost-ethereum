@@ -390,6 +390,8 @@ namespace LostEth
         }
         void Wipe()
         {
+            Ending.Playing = false;
+            if (Terminal.I) Terminal.I.Jackpot = false;
             Coins = Earned = 0;
             PlayTime = 0;
             Keys = CatFed = Cards = 0;

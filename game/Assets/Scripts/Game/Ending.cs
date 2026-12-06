@@ -7,13 +7,15 @@ namespace LostEth
     /// <summary>The wallet opens: the balance counts up, the camera rises over the landfill, and the run's numbers are shown.</summary>
     public static class Ending
     {
+        /// <summary>True from the jackpot until the end card closes; achievement toasts wait for it.</summary>
+        public static bool Playing;
         public static void Begin()
         {
             if (Game.I.Finished) return;
             Game.I.Finished = true;
+            Playing = true;
             Game.I.Flags.Add("finished");
-            Hud.I?.Quiet();
-            Achievements.Check();
+            Hud.I?.Quiet(); // achievements wait for the end card to close, so no toast hides behind the letterbox
             Cine.Play(Scene());
         }
         static IEnumerator Scene()
@@ -21,13 +23,17 @@ namespace LostEth
             var g = Game.I;
             var t = Terminal.I.transform;
             Sfx.Music("menu");
-            yield return Cine.Look(t.position + t.forward * 1.6f + Vector3.up * 1.5f, t.position + Vector3.up * 1.3f, 1.4f);
+            var cam = t.position + t.forward * 1.5f + Vector3.up * 1.45f;
+            yield return Cine.Look(cam, t.position + Vector3.up * 1.22f, 1.4f);
+            Terminal.I.Jackpot = true;
             Sfx.Play("jackpot", 1);
-            Fx.Burst(t.position + Vector3.up * 1.5f, 60);
-            Fx.Coins(t.position + Vector3.up * 1.5f, 120);
+            // the burst comes from behind the monitor, so it frames the screen instead of hitting the lens
+            var behind = t.position - t.forward * .5f + Vector3.up * 1.6f;
+            Fx.Burst(behind, 60);
+            Fx.Coins(behind, 90);
             Hud.I.Flash(.6f);
             yield return Cine.Wait(2);
-            var from = t.position + t.forward * 1.6f + Vector3.up * 1.5f;
+            var from = cam;
             var to = new Vector3(0, 30, -44);
             yield return Cine.Over(7, k =>
                                    {
@@ -52,6 +58,13 @@ namespace LostEth
             var b = Menus.I.Box(v, "WALLET UNLOCKED", "endbox");
             b.Text("7,500 ETH", "big h");
             b.Text("Eight years, one landfill, and a cat called Nonce. You found it.", "s");
+            var words = b.El("ptags endtags"); // the whole phrase, every tag gold
+            for (int i = 0; i < 12; i++)
+            {
+                var t = words.El("row ptag got");
+                t.Text($"{i + 1:00}", "ptn");
+                t.Text(Game.Phrase[i], "ptw");
+            }
             var grid = b.El("endgrid");
             void S(string k, string val)
             {
@@ -85,6 +98,9 @@ namespace LostEth
         {
             Menus.I.Closed(v);
             v.RemoveFromHierarchy();
+            if (Terminal.I) Terminal.I.Jackpot = false; // back to reading sticks
+            Playing = false;
+            Achievements.Check();
             shown = null;
             UnityEngine.Cursor.lockState = CursorLockMode.Locked;
             UnityEngine.Cursor.visible = false;

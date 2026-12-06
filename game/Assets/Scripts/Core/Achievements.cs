@@ -67,6 +67,7 @@ namespace LostEth
         public static void Run()
         {
             if (!G || G.InMenu) return;
+            if (Ending.Playing) { pending = true; return; } // after the end card
             foreach (var a in All)
                 if (!G.Ach.Contains(a.id) && a.done())
                 {

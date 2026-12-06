@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>{{{ PRODUCT_NAME }}}</title>
+<link rel="icon" href="TemplateData/icon.png">
+<style>
+  @font-face { font-family: Bungee; src: url(TemplateData/Bungee.woff2) format("woff2"); }
+  @font-face { font-family: Chakra; src: url(TemplateData/ChakraPetch-SemiBold.woff2) format("woff2"); font-weight: 600; }
+  :root { --bg: #0e0c14; --panel: #1a1726; --eth: #9284ff; --amber: #ffb840; --text: #ece8f6; --dim: #a098ba; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+               font: 600 15px/1.4 Chakra, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--bg); outline: none; }
+  #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+            background: radial-gradient(ellipse at 50% 120%, #3a2a66 0%, var(--bg) 60%); transition: opacity .5s; }
+  #loader.done { opacity: 0; pointer-events: none; }
+  .logo { font: 400 clamp(40px, 9vw, 88px)/0.92 Bungee, system-ui, sans-serif; text-align: center; text-shadow: 0 5px 0 #33287f; }
+  .logo span { display: block; color: var(--eth); }
+  .tag { color: var(--amber); letter-spacing: .06em; }
+  .bar { width: min(420px, 80vw); height: 10px; border-radius: 6px; background: var(--panel); overflow: hidden; border: 1px solid #3a3456; }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--eth), var(--amber)); transition: width .2s; }
+  #status { color: var(--dim); font-size: 13px; }
+  #warn { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); padding: 10px 16px; border-radius: 6px;
+          background: #3a1b1b; color: #ffd0d0; display: none; max-width: 80vw; }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loader">
+  <div class="logo">LOST<span>ETHEREUM</span></div>
+  <div class="tag">7,500 ETH. One landfill. Start digging.</div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div id="status">Loading…</div>
+</div>
+<div id="warn"></div>
+<script>
+  const canvas = document.querySelector("#unity-canvas");
+  const warn = msg => { const w = document.querySelector("#warn"); w.textContent = msg; w.style.display = "block"; setTimeout(() => w.style.display = "none", 6000); };
+  const config = {
+    dataUrl: "Build/{{{ DATA_FILENAME }}}",
+    frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+    codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if MEMORY_FILENAME
+    memoryUrl: "Build/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+    symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+    productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+    productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    showBanner: (msg, type) => { if (type === "error") warn(msg); else console.log(msg); },
+  };
+  const script = document.createElement("script");
+  script.src = "Build/{{{ LOADER_FILENAME }}}";
+  script.onload = () => {
+    createUnityInstance(canvas, config, p => {
+      document.querySelector("#fill").style.width = Math.round(p * 100) + "%";
+      document.querySelector("#status").textContent = p < 0.9 ? `Loading… ${Math.round(p * 100)}%` : "Starting the burner…";
+    }).then(() => {
+      document.querySelector("#loader").classList.add("done");
+      canvas.focus();
+    }).catch(e => warn(e));
+  };
+  document.body.appendChild(script);
+  canvas.addEventListener("click", () => canvas.focus());
+</script>
+</body>
+</html>

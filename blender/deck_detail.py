@@ -525,7 +525,7 @@ def gauge(p, Mx, r=.13, face='e8dcc0', rim='c9a24a', needle='a4483c', ang=-30):
     a = math.radians(ang)
     p.box((.008, r * .78, .004), needle, 'Paint', matrix=Mx @ Matrix.Translation((0, 0, r * .45 + .006)) @ Matrix.Rotation(-a, 4, 'Z') @ Matrix.Translation((0, r * .3, 0)), bevel=0, vary=0)
     p.cyl(r * .08, .01, '2b2a2e', 'Metal', matrix=Mx @ Matrix.Translation((0, 0, r * .45 + .006)) @ Matrix.Rotation(math.pi / 2, 4, 'X'), seg=8)
-    p.lathe([(0, r * .1), (r * .9, .0)], 'cfe3e8', 'Glass', matrix=Mx @ Matrix.Translation((0, 0, r * .48)) @ Matrix.Rotation(math.pi / 2, 4, 'X'), seg=16, exact=True, vary=0)
+    # no glass dome: in game it hid the dial behind a pale sheen
 
 
 def handwheel(p, Mx, r=.12, color='a4483c', spokes=4):

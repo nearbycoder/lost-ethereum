@@ -12,6 +12,7 @@ namespace LostEth
         public static Hud I;
         public VisualElement Root, Play;
         Label coins, left, leftSub, lookT, lookS, prompt, goalT, goalS, wordsT, packT, keysT, gainT, streakT, gasT, meterT, progT, savedT;
+        VisualElement cashCard;
         VisualElement cross, look, goal, meter, meterFill, prog, progFill, streak, streakFill, gas, toasts, marks, tools, bigWord, ach, tipCard, flash;
         readonly List<VisualElement> slots = new List<VisualElement>();
         double shown, gainAcc;
@@ -68,6 +69,7 @@ namespace LostEth
             // money and the counter, top-right
             var money = Play.El("money", "money");
             var mr = money.El("card row cash");
+            cashCard = mr;
             mr.El("coin");
             coins = mr.Text("0", "coins h");
             gainT = money.Text("", "gain h");
@@ -316,6 +318,12 @@ namespace LostEth
         {
             gainAcc += v;
             gainT0 = Time.unscaledTime;
+            if (v >= Mathf.Max(50, (float)Game.I.Coins * .05f)) // a payout that matters: the cash card jumps
+            {
+                cashCard.RemoveFromClassList("bump");
+                cashCard.schedule.Execute(() => cashCard.AddToClassList("bump")).StartingIn(10);
+                cashCard.schedule.Execute(() => cashCard.RemoveFromClassList("bump")).StartingIn(180);
+            }
             gainT.text = "+" + Money(gainAcc);
             if (Time.unscaledTime - popT > .08f)
             {

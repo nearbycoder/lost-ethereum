@@ -95,6 +95,15 @@ namespace LostEth
         {
             if (I) E(I.dust, p, n, .9f, .9f, Dust0, Dust1, .25f, .6f, .25f);
         }
+        /// <summary>Something heavy hits the ground: a low ring of dust rolls outwards. w is 0..1 for how hard.</summary>
+        public static void Slam(Vector3 p, float w)
+        {
+            if (!I) return;
+            int n = 14 + (int)(w * 20);
+            var a = new Color(.82f, .76f, .66f, .85f); var b = new Color(.95f, .9f, .82f, .7f);
+            E(I.dust, p + Vector3.up * .15f, n, 2.6f + w * 3f, .35f, a, b, .8f + w * .6f, 1.6f + w * 1.1f, .4f, 1.3f + w * .5f);
+            E(I.dust, p, 5 + (int)(w * 8), .7f, 1.8f, a, b, .7f, 1.4f, .3f, 1.2f);
+        }
         public static void Puff(Vector3 p, int n = 6)
         {
             if (I) E(I.puff, p, n, 1.2f, .8f, new Color(.9f, .9f, .9f, .6f), new Color(1, 1, 1, .4f), .3f, .7f, .2f);

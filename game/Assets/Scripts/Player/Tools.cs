@@ -303,8 +303,10 @@ namespace LostEth
             p.rb.angularVelocity = Random.insideUnitSphere * 6;
             p.thrownAt = Time.time;
             recoil = 1;
-            pl.Kick = .5f;
-            Sfx.Play("throw", .55f);
+            float heavy = Mathf.InverseLerp(5, 60, p.def.kg);
+            pl.Kick = .45f + heavy * .5f; // a fridge shoves you back more than a can does
+            if (heavy > .3f) Cam.Shake(.12f + heavy * .15f);
+            Sfx.Play("throw", .5f + heavy * .2f, null, (1.1f - heavy * .3f) * Random.Range(.95f, 1.05f));
             Stats.Add("thrown");
             Tips.Did("throw");
         }
@@ -693,6 +695,9 @@ namespace LostEth
             go.transform.position = Nozzle + pl.Cam.transform.forward;
             b.vel = pl.Cam.transform.forward * 18 + Vector3.up * 2;
             recoil = 1;
+            pl.Kick = 1f;
+            Cam.Shake(.35f);
+            In.Buzz(.4f, .5f, .2f);
             Sfx.Play("bh_fire", .7f);
         }
 

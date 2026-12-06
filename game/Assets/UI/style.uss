@@ -41,6 +41,8 @@ Label, .unity-label, .unity-text-element { white-space: normal; }
 #money .coins { font-size: 40px; color: var(--gold); -unity-font-definition: url("../Fonts/Bungee-Regular.ttf"); text-shadow: 0 3px 0 rgb(90, 50, 10); }
 #money .gain { font-size: 26px; color: var(--gold); margin: 4px 6px 0 0; opacity: 0; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); transition: scale 0.15s ease-out; }
 #money .gain.pop { scale: 1.15 1.15; }
+#money .cash { transition: scale 0.18s ease-out-back; transform-origin: right; }
+#money .cash.bump { scale: 1.12 1.12; }
 #money .left { margin-top: 8px; align-items: flex-end; padding: 10px 18px; }
 #money .left .lt { font-size: 25px; color: var(--text); -unity-font-definition: url("../Fonts/ChakraPetch-Bold.ttf"); }
 #money .left .ls { font-size: 14px; color: var(--dim); letter-spacing: 1px; }

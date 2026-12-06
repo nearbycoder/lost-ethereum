@@ -41,6 +41,21 @@ namespace LostEth
             if (v < 2.2f || Time.time - lastHit < .12f || Time.time - born < .2f) return;
             lastHit = Time.time;
             Sfx.Hit(def.kind, transform.position, Mathf.Clamp01((v - 2) / 8) * Mathf.Clamp(def.kg / 6, .35f, 1.3f));
+            // heavy things land with weight: a puff of dust, and a thump you feel if you're close
+            if (def.kg >= 12 && v > 4.5f && Time.time - lastThud > .07f)
+            {
+                lastThud = Time.time;
+                var at = c.contactCount > 0 ? c.GetContact(0).point : transform.position;
+                float w = Mathf.Clamp01((def.kg - 12) / 60) * Mathf.Clamp01((v - 4.5f) / 8);
+                Fx.Slam(at, w);
+                var pl = Game.I ? Game.I.Player : null;
+                if (pl)
+                {
+                    float d = Vector3.Distance(pl.transform.position, at);
+                    if (d < 7) Cam.Shake((.12f + w * .3f) * (1 - d / 7));
+                }
+            }
         }
+        static float lastThud;
     }
 }

@@ -359,6 +359,26 @@ namespace LostEth
             menu.Item("info", "Credits", null, Credits);
             if (!Game.Web) menu.Item("exit", "Quit", null, Application.Quit);
             Stagger(menu);
+            // case file: what's at stake, and how far the newest save has got
+            var cf = left.El("tcase");
+            var top = cf.El("row tctop");
+            var lhs = top.El("tcl");
+            lhs.Text("CASE FILE", "tck");
+            lhs.Text("7,500 ETH", "tcv");
+            lhs.Text(last == null ? "Last seen 2016, on the desk." : last.finished ? "Found. Nice digging." : "Still in the landfill.", "tcs");
+            int got = last?.words.Count ?? 0;
+            var rhs = top.El("tcr");
+            rhs.Text("SEED PHRASE", "tck");
+            rhs.Text($"{got}/12", "tcn");
+            var bar = cf.El("row pbar tcbar");
+            for (int w = 0; w < 12; w++) bar.El("pseg" + (w < got ? " got" : ""));
+            // it sits in the space under the menu, and steps aside when a long menu needs that space
+            cf.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                if (cf.layout.y - menu.layout.yMax >= 18) return;
+                if (!cf.ClassListContains("compact")) cf.AddToClassList("compact");
+                else cf.style.display = DisplayStyle.None;
+            });
             title.Text("v" + Application.version + "   ·   An original game by nearbycoder", "ver");
             var hint = title.El("thint row");
             hint.Text(In.Say("[OK] Select   [BACK] Back"), "s");

@@ -76,7 +76,8 @@ namespace LostEth
         public static int Slot { get => Mathf.Clamp(PlayerPrefs.GetInt("slot", 0), 0, Slots - 1); set => PlayerPrefs.SetInt("slot", value); }
         public static string PathOf(int slot) => Path.Combine(SaveDir ?? Application.persistentDataPath, $"lost-eth-{slot + 1}.sav");
         public string SavePath => PathOf(Slot);
-        public static bool Web => Application.platform == RuntimePlatform.WebGLPlayer;
+        public static bool ForceWeb; // tests: lay out menus as the browser version does
+        public static bool Web => ForceWeb || Application.platform == RuntimePlatform.WebGLPlayer;
         public static bool Console => false;
         float autosave = 60, gasUntil;
         public float GasLeft => Mathf.Max(0, gasUntil - Time.time);

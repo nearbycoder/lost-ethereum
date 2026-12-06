@@ -158,6 +158,8 @@ namespace LostEth
                     else InputSystem.RemoveDevice(Gamepad.current);
                     break;
                 case "title": Menus.I.Title(); break;
+                case "web": Game.ForceWeb = a.Length < 2 || a[1] != "off"; break;
+                case "nosaves": Game.SaveDir = System.IO.Path.Combine(Application.temporaryCachePath, "empty-saves-" + Time.frameCount); System.IO.Directory.CreateDirectory(Game.SaveDir); break;
                 case "save": Game.NoSave = false; G.Save(); Game.NoSave = true; break;
                 case "new": Menus.I.SendMessage("Dev"); break;
                 case "go": // x y z yaw pitch: stand somewhere

@@ -508,11 +508,12 @@ namespace LostEth
             bigWord.Text($"SEED WORD #{which + 1}", "k");
             bigWord.Text(Game.Phrase[which].ToUpperInvariant(), "w h");
             bigWord.Text($"{Game.I.WordCount} of 12 found", "c");
-            var grid = bigWord.El("grid");
+            var grid = bigWord.El("ptags"); // the same stamped tags as the pause menu and the end card
             for (int i = 0; i < 12; i++)
             {
-                var c = grid.El("cell" + (Game.I.Words[i] ? " got" : "") + (i == which ? " new" : ""));
-                c.Text($"{i + 1}. {(Game.I.Words[i] ? Game.Phrase[i] : "?????")}");
+                var c = grid.El("row ptag" + (Game.I.Words[i] ? " got" : "") + (i == which ? " new" : ""));
+                c.Text($"{i + 1:00}", "ptn");
+                c.Text(Game.I.Words[i] ? Game.Phrase[i] : "????", "ptw");
             }
             bigWord.AddToClassList("on");
             Sfx.Play("word", .9f);

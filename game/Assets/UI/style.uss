@@ -95,11 +95,9 @@ Label, .unity-label, .unity-text-element { white-space: normal; }
 #bigword .k { font-size: 18px; color: var(--eth); letter-spacing: 3px; }
 #bigword .w { font-size: 80px; color: var(--text); -unity-font-definition: url("../Fonts/Bungee-Regular.ttf"); margin: 4px 0; text-shadow: 0 6px 0 rgb(51, 40, 127); }
 #bigword .c { font-size: 18px; color: var(--dim); margin-bottom: 12px; }
-#bigword .grid { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-#bigword .cell { width: 160px; margin: 3px; padding: 6px 8px; background-image: url("Art/well.png"); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; }
-#bigword .cell Label { font-size: 16px; color: var(--dim); -unity-text-align: middle-center; }
-#bigword .cell.got Label { color: var(--text); }
-#bigword .cell.new { background-image: url("Art/btn_go.png"); -unity-slice-left: 20; -unity-slice-right: 20; -unity-slice-top: 20; -unity-slice-bottom: 20; }
+#bigword .ptags { width: 100%; }
+#bigword .ptag.new { scale: 1.1 1.1; }
+#bigword .ptag.new .ptw { color: rgb(120, 40, 10); }
 #ach { position: absolute; top: 24px; left: 50%; width: 540px; margin-left: -270px; padding: 16px 22px; background-image: url("Art/glass_gold.png"); -unity-slice-left: 20; -unity-slice-right: 20; -unity-slice-top: 20; -unity-slice-bottom: 20; translate: 0 -240px; opacity: 0; transition: translate 0.45s ease-out-back, opacity 0.25s; }
 #ach.on { translate: 0 0; opacity: 1; }
 #ach .icon { width: 52px; height: 52px; margin-right: 16px; -unity-background-image-tint-color: var(--gold); }

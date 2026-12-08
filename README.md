@@ -7,7 +7,7 @@ wallet went out with the rubbish. Today it holds **7,500 ETH**, and it is somewh
 of junk in the Gasworks Landfill. You bought the landfill. Now dig.
 
 **[Play it in your browser](https://nearbycoder.github.io/lost-ethereum/)** ·
-**[Download for Windows, Mac or Linux](https://github.com/nearbycoder/lost-ethereum/releases/latest)**
+**[Download for Windows, Mac, Linux or Android](https://github.com/nearbycoder/lost-ethereum/releases/latest)**
 
 Lost Ethereum is a free first-person game about digging, burning and upgrading:
 
@@ -74,7 +74,7 @@ uv run --with pillow python blender/buttons.py                      # controller
 ```
 
 Then in Unity choose **Lost → Everything**, which imports the models, builds the materials and prefabs and lays
-out the scene. **Lost → 3. Build** makes the Windows, Mac, Linux and web builds.
+out the scene. **Lost → 3. Build** makes the Windows, Mac, Linux, Android and web builds.
 
 From the command line:
 

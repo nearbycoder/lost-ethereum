@@ -37,9 +37,11 @@ namespace LostEth
         short[] defOf;
         GraphicsBuffer instBuf, visBuf;
         uint[] vis;
-        // WebGL 2 has no structured buffers: there the pieces go up in float textures instead (see Heap.shader)
+        // WebGL 2 and OpenGL ES (older Android phones) have no structured buffers in the shader the heap uses: there the
+        // pieces go up in float textures instead (see Heap.shader)
         static bool? texMode;
-        static bool TexMode => texMode ??= !SystemInfo.supportsComputeShaders;
+        static bool TexMode => texMode ??= !SystemInfo.supportsComputeShaders ||
+                                           SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3;
         const int TexW = 4096; // one chunk (CS * CS * 2 pieces, two texels each) is exactly one row
         Texture2D instTex, visTex;
         float[] visF;

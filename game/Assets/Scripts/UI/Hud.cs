@@ -24,7 +24,11 @@ namespace LostEth
         public static bool Trailer;
         bool trailerWas;
         VisualElement barT, barB, fade;
-        void Awake() => I = this;
+        void Awake()
+        {
+            I = this;
+            gameObject.AddComponent<TouchPad>(); // hides itself away from phones and tablets
+        }
 
         /// <summary>Interface size: small, medium or large.</summary>
         public static void Scale(int i)

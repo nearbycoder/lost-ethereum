@@ -159,6 +159,7 @@ namespace LostEth
                     break;
                 case "title": Menus.I.Title(); break;
                 case "slam": Fx.Slam(new Vector3(F(1), F(2), F(3)), F(4)); break;
+                case "touch": TouchPad.Forced = a.Length < 2 || a[1] != "off"; break; // show the phone controls
                 case "web": Game.ForceWeb = a.Length < 2 || a[1] != "off"; break;
                 case "nosaves": Game.SaveDir = System.IO.Path.Combine(Application.temporaryCachePath, "empty-saves-" + Time.frameCount); System.IO.Directory.CreateDirectory(Game.SaveDir); break;
                 case "save": Game.NoSave = false; G.Save(); Game.NoSave = true; break;

@@ -140,7 +140,7 @@
     const dd = document.querySelector('[data-os="android"]');
     if (dd) dd.classList.add('mine');
     const get = document.getElementById('get');
-    if (get) { get.textContent = 'Install on DroidDeck'; get.href = '#droiddeck'; }
+    if (get) { get.textContent = 'Download for Android'; get.href = document.getElementById('apk').href; }
     return;
   }
   // phones and tablets can't run the desktop builds (and iPhones and iPads say "like Mac OS X")

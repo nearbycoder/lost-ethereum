@@ -380,8 +380,11 @@ namespace LostEth
                 else cf.style.display = DisplayStyle.None;
             });
             title.Text("v" + Application.version + "   ·   An original game by nearbycoder", "ver");
-            var hint = title.El("thint row");
-            hint.Text(In.Say("[OK] Select   [BACK] Back"), "s");
+            if (!TouchPad.Wanted) // phones just tap
+            {
+                var hint = title.El("thint row");
+                hint.Text(In.Say("[OK] Select   [BACK] Back"), "s");
+            }
         }
 
         void Slots()

@@ -43,6 +43,15 @@ namespace LostEth
 
         void Awake() => I = this;
 
+        public int Owned
+        {
+            get {
+                int n = 0;
+                foreach (Tool t in System.Enum.GetValues(typeof(Tool)))
+                    if (Owns(t)) n++;
+                return n;
+            }
+        }
         public bool Owns(Tool t) => t switch {
             Tool.Hands => true,
             Tool.Vacuum => Game.I.Has("vacuum"),

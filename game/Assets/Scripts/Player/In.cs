@@ -6,7 +6,7 @@ using UnityEngine.InputSystem.Controls;
 
 namespace LostEth
 {
-    public enum Device { Keys, Pad }
+    public enum Device { Keys, Pad, Touch }
 
     /// <summary>A rebindable action: a key or mouse button on the keyboard side, and a button on the controller.</summary>
     public class Bind
@@ -166,13 +166,16 @@ namespace LostEth
                 ready = true;
                 InputSystem.onDeviceChange += Plug;
                 if (G != null) Pick(Device.Pad);
+                else if (TouchPad.Wanted && Touchscreen.current != null) Pick(Device.Touch);
             }
+            TouchPad.Poll();
             bool click = M != null && (M.leftButton.isPressed || M.rightButton.isPressed);
             if (M != null && (M.delta.ReadValue().sqrMagnitude > 9 || click)) mouseT = Time.unscaledTime;
             bool pad = G != null && (G.leftStick.ReadValue().sqrMagnitude > .1f || G.rightStick.ReadValue().sqrMagnitude > .1f ||
                                      G.dpad.ReadValue().sqrMagnitude > .1f || PadButton);
             if (hush && !click && !PadButton && !AnyHeld("jump", "use") && !(K != null && K.enterKey.isPressed)) hush = false;
-            if (pad) Pick(Device.Pad);
+            if (TouchPad.Touched) Pick(Device.Touch);
+            else if (pad) Pick(Device.Pad);
             else if (K != null && K.anyKey.wasPressedThisFrame || click || M != null && M.delta.ReadValue().sqrMagnitude > 40) Pick(Device.Keys);
         }
         static bool PadButton => G != null && (G.buttonSouth.isPressed || G.buttonWest.isPressed || G.buttonEast.isPressed ||
@@ -193,6 +196,7 @@ namespace LostEth
                 if (mb.isPressed) return true;
             }
             if (b.key != Key.None && K != null && K[b.key].isPressed) return true;
+            if (TouchPad.Held(b.id)) return true;
             return G != null && b.pad(G).isPressed;
         }
         static bool Down(Bind b)
@@ -203,6 +207,7 @@ namespace LostEth
                 if (mb.wasPressedThisFrame) return true;
             }
             if (b.key != Key.None && K != null && K[b.key].wasPressedThisFrame) return true;
+            if (TouchPad.Down(b.id)) return true;
             return G != null && b.pad(G).wasPressedThisFrame;
         }
         static bool AnyHeld(params string[] ids) => ids.Any(i => Held(by[i]));
@@ -217,6 +222,7 @@ namespace LostEth
         {
             if (string.IsNullOrEmpty(s) || s.IndexOf('[') < 0) return s;
             bool p = Device == Device.Pad;
+            if (Device == Device.Touch) return Thumb(s);
             string Name(string id)
             {
                 var b = by[id];
@@ -238,6 +244,18 @@ namespace LostEth
             return s;
         }
 
+        /// <summary>Hints on a phone name the on-screen buttons.</summary>
+        static string Thumb(string s)
+        {
+            string C(string t) => KeyCap(t);
+            return s.Replace("[LMB]", C("BIG BUTTON")).Replace("[RMB]", C("ALT")).Replace("[E]", C("USE")).Replace("[SPACE]", C("JUMP"))
+                    .Replace("[SHIFT]", C("STICK TO THE EDGE")).Replace("[F]", C("BAG")).Replace("[GRAPPLE]", C("HOOK"))
+                    .Replace("[Q]", C("PULSE")).Replace("[TAB]", C("SHOP")).Replace("[B]", C("BUILD")).Replace("[M]", C("MAP"))
+                    .Replace("[R]", C("ROTATE")).Replace("[L]", C("LAMP")).Replace("[WASD]", C("LEFT THUMB")).Replace("[MOUSE]", C("RIGHT THUMB"))
+                    .Replace("[SCROLL]", C("TOOL")).Replace("[ESC]", C("II")).Replace("[OK]", C("TAP")).Replace("[BACK]", C("BACK"))
+                    .Replace("[PREV]", C("<")).Replace("[NEXT]", C(">")).Replace("[DRAG]", C("DRAG"));
+        }
+
         // ---- controls ----------------------------------------------------------------------
         static Vector2 Dead(Vector2 v) => v.magnitude < Deadzone ? Vector2.zero : v.normalized * Mathf.InverseLerp(Deadzone, 1, v.magnitude);
         public static Vector2 Move
@@ -249,6 +267,7 @@ namespace LostEth
                     v = new Vector2((K.dKey.isPressed || K.rightArrowKey.isPressed ? 1 : 0) - (K.aKey.isPressed || K.leftArrowKey.isPressed ? 1 : 0),
                                     (K.wKey.isPressed || K.upArrowKey.isPressed ? 1 : 0) - (K.sKey.isPressed || K.downArrowKey.isPressed ? 1 : 0));
                 if (G != null) v += Dead(G.leftStick.ReadValue());
+                v += TouchPad.Move;
                 return Vector2.ClampMagnitude(v, 1);
             }
         }
@@ -265,7 +284,7 @@ namespace LostEth
                     if (PadInvertY) s.y = -s.y;
                     v += s;
                 }
-                return v;
+                return v + TouchPad.Look;
             }
         }
         public static bool Fire => Bot != null ? Bot.fire : HeldA("fire");
@@ -277,7 +296,8 @@ namespace LostEth
         public static bool Jump => Bot != null ? Bot.jump : HeldA("jump");
         public static bool JumpDown() => Bot != null ? Bot.jump : DownA("jump");
         public static bool Sprint => Bot != null ? Bot.sprint
-                                                 : Held(by["sprint"]) || Device == Device.Pad && G != null && G.leftStick.ReadValue().magnitude > .97f;
+                                                 : Held(by["sprint"]) || Device == Device.Pad && G != null && G.leftStick.ReadValue().magnitude > .97f ||
+                                                   TouchPad.Move.magnitude > .97f;
         public static bool PackDown => Bot != null ? Bot.pack : DownA("pack");
         public static bool GrappleDown => Bot != null ? Bot.grapple : DownA("grapple");
         public static bool PulseDown => Bot != null ? Bot.pulse : DownA("pulse");
@@ -287,7 +307,7 @@ namespace LostEth
         public static bool RotateDown => Bot == null && DownA("rotate");
         public static bool LampDown => Bot == null && DownA("lamp");
         public static bool EscDown => Bot == null && (K != null && (K.escapeKey.wasPressedThisFrame || K.pKey.wasPressedThisFrame) ||
-                                                      G != null && G.startButton.wasPressedThisFrame);
+                                                      G != null && G.startButton.wasPressedThisFrame || TouchPad.Down("menu"));
         public static bool BackDown => Bot == null && G != null && G.buttonEast.wasPressedThisFrame;
         public static float Reel => Bot == null && G != null ? Dead(G.rightStick.ReadValue()).y : 0;
         public static int Scroll
@@ -305,6 +325,7 @@ namespace LostEth
                     if (G.rightShoulder.wasPressedThisFrame) s = 1;
                     if (G.leftShoulder.wasPressedThisFrame) s = -1;
                 }
+                if (TouchPad.Down("tool")) s = 1;
                 return s;
             }
         }

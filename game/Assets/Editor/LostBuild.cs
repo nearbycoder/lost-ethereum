@@ -142,6 +142,41 @@ namespace LostEth.EditorTools
             PlayerSettings.WebGL.template = "PROJECT:Lost";
             Player(BuildTarget.WebGL, "Web");
         }
+        /// <summary>
+        /// A sideloadable APK for 64-bit Android phones and tablets. Signed with the release key named by LOST_KEYSTORE,
+        /// LOST_KEYSTORE_PASS and LOST_KEY_ALIAS when they are set, so updates install over each other; otherwise Unity's
+        /// debug key.
+        /// </summary>
+        [MenuItem("Lost/3. Build/Android")]
+        public static void Android()
+        {
+            var nt = NamedBuildTarget.Android;
+            PlayerSettings.SetScriptingBackend(nt, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetApplicationIdentifier(nt, "com.nearbycoder.lostethereum");
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel28;
+            PlayerSettings.Android.bundleVersionCode = Math.Max(1, PlayerSettings.Android.bundleVersionCode);
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.Android.renderOutsideSafeArea = true;
+            EditorUserBuildSettings.buildAppBundle = false;
+            string ks = Environment.GetEnvironmentVariable("LOST_KEYSTORE");
+            PlayerSettings.Android.useCustomKeystore = !string.IsNullOrEmpty(ks) && File.Exists(ks);
+            if (PlayerSettings.Android.useCustomKeystore)
+            {
+                PlayerSettings.Android.keystoreName = ks;
+                PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("LOST_KEYSTORE_PASS");
+                PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("LOST_KEY_ALIAS") ?? "lost";
+            }
+            Player(BuildTarget.Android, "LostEthereum.apk");
+            // never leave the password in ProjectSettings
+            PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.Android.keystoreName = PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasName = PlayerSettings.Android.keyaliasPass = "";
+            AssetDatabase.SaveAssets();
+        }
         static string Out(string name) =>
             Path.Combine(Environment.GetEnvironmentVariable("LOST_OUT") ?? Path.GetFullPath(Path.Combine(Application.dataPath, "../../build")), name);
         static void Player(BuildTarget t, string name)

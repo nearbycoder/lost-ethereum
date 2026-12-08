@@ -58,7 +58,36 @@ jobs:
           sudo chown -R "$USER" build && cd build && rm -rf ./*DoNotShip ./*/*DoNotShip
           case ${{ matrix.name }} in
             Windows) cd Windows && zip -qr ../LostEthereum-Windows.zip . ;;
-            Linux) tar -czf LostEthereum-Linux.tar.gz -C Linux . ;;
+            Linux)
+              tar -czf LostEthereum-Linux.tar.gz -C Linux .
+              command -v mksquashfs >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools)
+              rm -rf AppDir && cp -a Linux AppDir
+              chmod +x AppDir/LostEthereum.x86_64
+              printf '%s\n' \
+                '#!/bin/sh' \
+                'HERE="${APPDIR:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}"' \
+                'cd "$HERE" || exit 1' \
+                'exec "$HERE/LostEthereum.x86_64" "$@"' \
+                > AppDir/AppRun
+              chmod +x AppDir/AppRun
+              printf '%s\n' \
+                '[Desktop Entry]' \
+                'Type=Application' \
+                'Name=Lost Ethereum' \
+                'Comment=Dig through fourteen million pieces of junk for your old hardware wallet.' \
+                'Exec=LostEthereum.x86_64' \
+                'Icon=lost-ethereum' \
+                'Categories=Game;' \
+                'Terminal=false' \
+                > AppDir/lost-ethereum.desktop
+              cp ../site/img/icon.png AppDir/lost-ethereum.png
+              cp ../site/img/icon.png AppDir/.DirIcon
+              curl -fsSL -o runtime-x86_64 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+              mksquashfs AppDir payload.squashfs -root-owned -noappend -no-xattrs -comp gzip -b 131072 -quiet
+              cat runtime-x86_64 payload.squashfs > LostEthereum-x86_64.AppImage
+              chmod +x LostEthereum-x86_64.AppImage
+              rm -rf AppDir runtime-x86_64 payload.squashfs
+              ;;
             Web) cd Web && zip -qr ../LostEthereum-Web.zip . ;;
             Mac) tar -cf mac.tar "Lost Ethereum.app" ;;
           esac
@@ -93,7 +122,7 @@ jobs:
         run: |
           release=("$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY")
           gh release view "${release[@]}" >/dev/null || gh release create "${release[@]}" --verify-tag --draft --generate-notes
-          gh release upload "${release[@]}" --clobber LostEthereum-Windows.zip LostEthereum-Linux.tar.gz LostEthereum-Web.zip
+          gh release upload "${release[@]}" --clobber LostEthereum-Windows.zip LostEthereum-Linux.tar.gz LostEthereum-x86_64.AppImage LostEthereum-Web.zip
           if [[ -f mac-dist/LostEthereum-Mac.dmg ]]; then
             gh release upload "${release[@]}" --clobber mac-dist/LostEthereum-Mac.{dmg,zip}
           fi

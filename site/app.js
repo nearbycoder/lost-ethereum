@@ -136,9 +136,16 @@
 // Put the visitor's own system first.
 (() => {
   const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) {
+    const dd = document.querySelector('[data-os="android"]');
+    if (dd) dd.classList.add('mine');
+    const get = document.getElementById('get');
+    if (get) { get.textContent = 'Install on DroidDeck'; get.href = '#droiddeck'; }
+    return;
+  }
   // phones and tablets can't run the desktop builds (and iPhones and iPads say "like Mac OS X")
-  if (/iPhone|iPad|Android|Mobile/.test(ua) || navigator.maxTouchPoints > 1 && /Mac/.test(ua)) return;
-  const os = /Mac/.test(ua) ? 'mac' : /Win/.test(ua) ? 'windows' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : null;
+  if (/iPhone|iPad|Mobile/.test(ua) || navigator.maxTouchPoints > 1 && /Mac/.test(ua)) return;
+  const os = /Mac/.test(ua) ? 'mac' : /Win/.test(ua) ? 'windows' : /Linux|X11/.test(ua) ? 'linux' : null;
   if (!os) return;
   const li = document.querySelector(`.get li[data-os="${os}"]`);
   li.classList.add('mine');
@@ -147,3 +154,23 @@
   get.textContent = 'Download for ' + { mac: 'Mac', windows: 'Windows', linux: 'Linux' }[os];
   get.href = li.querySelector('a').href;
 })();
+
+// One-tap copy for DroidDeck's Add -> GitHub flow.
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  const label = btn.textContent;
+  btn.addEventListener('click', () => {
+    const text = btn.dataset.copy;
+    const done = () => {
+      btn.textContent = 'Copied ' + text;
+      btn.classList.add('copied');
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => { btn.textContent = label; btn.classList.remove('copied'); }, 2400);
+    };
+    const fallback = () => {
+      const ta = Object.assign(document.createElement('textarea'), { value: text, style: 'position:fixed;opacity:0' });
+      document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove(); done();
+    };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+});

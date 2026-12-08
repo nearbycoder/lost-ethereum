@@ -129,7 +129,26 @@ nav a:hover { text-decoration: underline; }
 .get li:not(.mine) .btn:hover { background: #3a3160; }
 .get li.mine .btn { background: var(--gold); color: var(--ink); box-shadow: inset 0 2px 0 #ffe7a6, 0 5px 0 #b07a12; }
 .get li p:last-child { font-size: 15px; color: var(--dim); margin-top: auto; }
-.get li p b { color: var(--text); }
+.get li p a, .droiddeck a:not(.btn) { color: var(--eth); }
+.get li p b, .droiddeck b { color: var(--text); }
+.droiddeck { position: relative; margin-top: clamp(16px, 2vw, 24px); padding: 24px 22px 22px; border-radius: 14px; background: #120e1e; border: 2px solid #2e2749; border-bottom-color: #07050c;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05); display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px 28px; align-items: center; transition: border-color .15s; }
+.droiddeck:hover { border-color: #5a4c96; }
+.droiddeck.mine { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 0 40px rgb(255 184 64 / .18); }
+.droiddeck.mine::before { content: "Your system"; position: absolute; top: -13px; left: 18px; font: 400 12px/1 Bungee, sans-serif; color: var(--ink); background: var(--amber); padding: 6px 10px; border-radius: 6px; }
+.dd-head { display: flex; gap: 18px; align-items: flex-start; }
+.dd-head .osicon { flex: none; margin-bottom: 0; }
+.dd-desc { font-size: 15px; color: var(--dim); margin-top: 8px; }
+.droiddeck code { font: 700 13.5px ui-monospace, Menlo, monospace; background: #221c38; color: var(--text); padding: 1px 6px; border-radius: 5px; }
+.dd-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.dd-actions .btn { font-size: 14px; white-space: normal; line-height: 1.15; padding: 14px 16px 15px; text-align: center; }
+.droiddeck:not(.mine) .dd-actions .btn { background: #2b2448; box-shadow: inset 0 2px 0 #4c4178, 0 5px 0 #0b0812; }
+.droiddeck:not(.mine) .dd-actions .btn:hover { background: #3a3160; }
+.droiddeck.mine .dd-actions .btn:not(.dd-alt) { background: var(--gold); color: var(--ink); box-shadow: inset 0 2px 0 #ffe7a6, 0 5px 0 #b07a12; }
+.droiddeck .dd-actions .btn.dd-alt { background: #2b2448; color: #fff; box-shadow: inset 0 2px 0 #4c4178, 0 5px 0 #0b0812; }
+.droiddeck .dd-actions .btn.dd-alt:hover { background: #3a3160; }
+.droiddeck .dd-actions .btn.copied { background: #2f9e66; color: #fff; box-shadow: inset 0 2px 0 #7ef0b4, 0 5px 0 #185738; }
+.dd-note { flex: 1 1 100%; font-size: 13.5px; color: var(--dim); }
 .get .all { text-align: center; margin-top: 30px; color: var(--dim); font-size: 15px; } .get .all a { color: var(--eth); }
 
 .open { background: var(--eth-dd); padding: clamp(50px, 7vw, 90px) var(--edge) 0; display: flex; align-items: flex-end; gap: clamp(24px, 6vw, 90px); }
@@ -145,6 +164,7 @@ footer p + p { margin-top: 8px; }
   .hero::after { background: linear-gradient(rgb(14 12 20 / .25), rgb(14 12 20 / .7)); }
   .yard, .story, .exchange { grid-template-columns: 1fr; } .yard .wide video { aspect-ratio: 16 / 10; }
   .get ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .droiddeck { grid-template-columns: 1fr; }
   .panelhead { left: 10px; right: 10px; } .panelhead .haz { display: none; } .panelhead { justify-content: center; }
   .screen { aspect-ratio: 4 / 3; width: 100%; }
   .burner { height: calc(var(--junk-h) * 1.7); }
